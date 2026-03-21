@@ -35,12 +35,13 @@ def call_ollama(user_message: str = '', temperature: float = 0.5):
       responses[-1][1] += chunk['message']['content']
       print(responses)
 
-@router.get('/')
-def handle_request(background_tasks: BackgroundTasks, 
-                   user_message: str = '', temperature: float = 0.5):
+@router.post('/')
+def handle_request(body: dict, background_tasks: BackgroundTasks, 
+                   temperature: float = 0.5):
+    user_message = body['user_message']
     background_tasks.add_task(call_ollama, user_message=user_message, temperature=temperature)
     return {
-       "description": "Неронка обрабатывает запрос ...", 
+       "description": "Нейронка обрабатывает запрос ...", 
        "response_id": len(responses) 
     }
 

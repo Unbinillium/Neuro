@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV Graph Builder</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #chartContainer {
+            margin-top: 20px;
+            height: 400px;
+        }
+        .error {
+            color: red;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Построение графика из CSV‑файла</h1>
+
+        <div class="input-group">
+            <label for="csvFile">Выберите CSV‑файл:</label>
+            <input type="file" id="csvFile" accept=".csv" required>
+        </div>
+
+        <div class="input-group">
+            <label for="xColumn">Колонка для оси X:</label>
+            <select id="xColumn" disabled>
+                <option value="">Выберите колонку после загрузки файла</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="yColumn">Колонка для оси Y:</label>
+            <select id="yColumn" disabled>
+                <option value="">Выберите колонку после загрузки файла</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="customPrompt">Дополнительный промт для AI (опционально):</label>
+            <textarea id="customPrompt" placeholder="Например: 'Сосредоточься на резких скачках значений' или 'Опиши сезонность данных'"></textarea>
+        </div>
+
+        <button type="button" id="plotButton" disabled>Построить график</button>
+        <button type="button" id="clearButton">Очистить</button>
+        <button type="button" id="aiButton" disabled>Получить описание графика</button>
+
+        <div id="errorMessage" class="error"></div>
+
+        <div id="chartContainer">
+            <canvas id="myChart"></canvas>
+        </div>
+
+        <div id="aiDescription" style="display: none;">
+            <h3>Описание графика от AI:</h3>
+            <p id="aiResponse"></p>
+        </div>
+    </div>
+
+    <script>
+        const csvFileInput = document.getElementById('csvFile');
+        const xColumnSelect = document.getElementById('xColumn');
+        const yColumnSelect = document.getElementById('yColumn');
+        const plotButton = document.getElementById('plotButton');
+        const clearButton = document.getElementById('clearButton');
+        const errorMessage = document.getElementById('errorMessage');
+        const aiButton = document.getElementById('aiButton'); // Новая кнопка
+        const aiDescription = document.getElementById('aiDescription'); // Контейнер описания
+        const customPromptInput = document.getElementById('customPrompt'); // Поле дополнительного промта
+        let chart = null;
+
+        csvFileInput.addEventListener('change', handleFileSelect);
+        plotButton.addEventListener('click', plotGraph);
+        aiButton.addEventListener('click', requestAIDescription); // Обработчик для AI‑запроса
+        clearButton.addEventListener('click', clearAll);
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const csvData = e.target.result;
+                parseCSV(csvData);
+            };
+            reader.readAsText(file);
+        }
+
+        function parseCSV(csv) {
+            try {
+                const lines = csv.split('\n');
+                const headers = lines[0].split(',').map(header => header.trim());
+
+                xColumnSelect.innerHTML = '';
+                yColumnSelect.innerHTML = '';
+
+                headers.forEach(header => {
+                    const option = document.createElement('option');
+                    option.value = header;
+                    option.textContent = header;
+                    xColumnSelect.appendChild(option);
+                    yColumnSelect.appendChild(option.cloneNode(true));
+                });
+
+                xColumnSelect.disabled = false;
+                yColumnSelect.disabled = false;
+                plotButton.disabled = false;
+                aiButton.disabled = false; // Активируем кнопку AI после загрузки
+                errorMessage.textContent = '';
+            } catch (error) {
+                showError('Ошибка при обработке CSV‑файла: ' + error.message);
+            }
+        }
+
+        function plotGraph() {
+            const xCol = xColumnSelect.value;
+            const yCol = yColumnSelect.value;
+
+            if (!xCol || !yCol) {
+                showError('Пожалуйста, выберите колонки для осей X и Y');
+                return;
+            }
+
+            const csv = csvFileInput.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = parseDataForChart(e.target.result, xCol, yCol);
+                renderChart(data, xCol, yCol);
+            };
+            reader.readAsText(csv);
+        }
+
+        function parseDataForChart(csv, xCol, yCol) {
+            const lines = csv.split('\n');
+            const headers = lines[0].split(',').map(header => header.trim());
+            const xIndex = headers.indexOf(xCol);
+            const yIndex = headers.indexOf(yCol);
+
+            const labels = [];
+            const values = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                if (lines[i].trim() === '') continue;
+                const row = lines[i].split(',');
+                if (row.length > Math.max(xIndex, yIndex)) {
+                    labels.push(row[xIndex].trim());
+                    values.push(parseFloat(row[yIndex].trim()) || 0);
+                }
+            }
+
+            return { labels, values };
+        }
+
+        function renderChart(data, xLabel, yLabel) {
+            const ctx = document.getElementById('myChart').getContext('2d');
+
+            if (chart) {
+                chart.destroy();
+            }
+
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: `${yLabel} vs ${xLabel}`,
+                        data: data.values,
+                        borderColor: 'rgb(75, 192, 192)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: { title: { display: true, text: xLabel } },
+                        y: { title: { display: true, text: yLabel } }
+                    }
+                }
+            });
+        }
+
+        function clearAll() {
+            csvFileInput.value = '';
+            xColumnSelect.innerHTML = '<option value="">Выберите колонку после загрузки файла</option>';
+            yColumnSelect.innerHTML = '<option value="">Выберите колонку после загрузки файла</option>';
+            xColumnSelect.disabled = true;
+            yColumnSelect.disabled = true;
+            plotButton.disabled = true;
+            errorMessage.textContent = '';
+
+            if (chart) {
+                chart.destroy();
+                chart = null;
+            }
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+        }
+
+        function requestAIDescription() {
+            const xCol = xColumnSelect.value;
+            const yCol = yColumnSelect.value;
+            const customPrompt = customPromptInput.value;
+
+            if (!xCol || !yCol) {
+                showError('Пожалуйста, выберите колонки для осей X и Y');
+                return;
+            }
+
+            // Показываем загрузку
+            aiResponse.textContent = 'Запрос к Ollama...';
+            aiDescription.style.display = 'block';
+
+            // Получаем данные CSV для отправки в Ollama (первые 10 строк для контекста)
+            const csv = csvFileInput.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                const csvData = e.target.result;
+                const lines = csvData.split('\n').slice(0, 11); // Берём заголовок + 10 строк данных
+                const dataSnippet = lines.join('\n');
+
+                // Формируем запрос к Ollama
+                const prompt = `Проанализируй данные из CSV и опиши график, который строится по колонкам:
+    - Ось X: "${xCol}"
+    - Ось Y: "${yCol}"
+
+    Прими во внимание описание данных от пользователя: "${customPrompt}"
+
+    Данные (первые строки):
+    ${dataSnippet}
+
+    Опиши:
+    1. Что показывает этот график?
+    2. Какие основные тенденции или закономерности видны на графике?
+    3. Есть ли какие‑то примечательные точки или аномалии?
+    4. Как можно интерпретировать эти данные?
+
+    Ответ дай на русском языке, кратко (3–5 предложений).`;
+
+                fetch('/ollama', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user_message: prompt
+                    })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Ошибка сети или сервера');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Обрабатываем ответ от Ollama
+                    if (data.response) {
+                        aiResponse.textContent = data.response;
+                    } else if (data.message) {
+                        aiResponse.textContent = data.message;
+                    } else {
+                        aiResponse.textContent = 'Не удалось получить описание от AI.';
+                    }
+                })
+                .catch(error => {
+                    console.error('Ошибка при запросе к Ollama:', error);
+                    aiResponse.textContent = `Ошибка: ${error.message}`;
+                });
+            };
+
+            reader.readAsText(csv);
+        }
+    </script>
+</body>
+</html>
