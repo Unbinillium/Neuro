@@ -241,6 +241,35 @@
             errorMessage.textContent = message;
         }
 
+        function startPeriodicRequest(interval = 1000) {
+            const timerId = setInterval(
+                () => {
+                    fetch('/ollama/get-response/-1')
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.length == 1) {
+                                aiResponse.textContent = data[0];
+                            } else {
+                                aiResponse.textContent = data[1];
+                            }
+                            if (data[1].includes('ADDIS_ABBEBA')) {
+                                clearInterval(timerId);
+                                console.log('Босс, я устал(');
+                            }
+                            console.log('Данные получены:', data);
+                        })
+                        .catch(error => {
+                            console.error('Ошибка запроса:', error);
+                        });
+                    // console.log(data)
+                    // startPeriodicRequest(1000);
+                }, 
+                interval
+            );
+
+            return timerId; // Возвращаем ID таймера для возможности остановки
+        }
+
         function requestAIDescription() {
             const xCol = xColumnSelect.value;
             const yCol = yColumnSelect.value;
@@ -298,6 +327,8 @@
                     return response.json();
                 })
                 .then(data => {
+                    console.log(data)
+                    startPeriodicRequest(1000);
                     // Обрабатываем ответ от Ollama
                     if (data.response) {
                         aiResponse.textContent = data.response;

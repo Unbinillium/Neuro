@@ -1,5 +1,6 @@
 
 from ollama import chat
+from time import sleep
 
 from fastapi import BackgroundTasks
 from fastapi.routing import APIRouter
@@ -34,6 +35,7 @@ def call_ollama(user_message: str = '', temperature: float = 0.5):
       print(chunk['message']['content'], end='', flush=True)
       responses[-1][1] += chunk['message']['content']
       print(responses)
+    responses[-1][1] += 'ADDIS_ABBEBA'
 
 @router.post('/')
 def handle_request(body: dict, background_tasks: BackgroundTasks, 
