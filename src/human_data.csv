@@ -1,0 +1,33 @@
+d,name,age,city,email,total_purchases,last_purchase_days,preferred_category
+1,Иван Петров,34,Москва,ivan.petrov@example.com,12,45,Электроника
+2,Мария Сидорова,28,Санкт-Петербург,maria.sidorova@example.com,8,22,Одежда
+3,Алексей Козлов,45,Новосибирск,alexey.kozlov@example.com,25,7,Дом и сад
+4,Елена Волкова,39,Екатеринбург,elena.volkova@example.com,18,15,Книги
+5,Дмитрий Новиков,52,Казань,dmitry.novikov@example.com,31,120,Спорт и отдых
+6,Ольга Морозова,26,Нижний Новгород,olga.morozova@example.com,5,8,Косметика
+7,Сергей Иванов,41,Челябинск,sergey.ivanov@example.com,42,3,Электроника
+8,Анна Кузнецова,33,Самара,anna.kuznetsova@example.com,14,67,Одежда
+9,Павел Смирнов,29,Омск,pavel.smirnov@example.com,9,180,Автотовары
+10,Татьяна Белова,47,Ростов-на-Дону,tatyana.belova@example.com,27,25,Дом и сад
+999,Людмила Орлова,38,Воронеж,lyudmila.orlova@example.com,16,12,Книги
+1000,Андрей Зайцев,55,Краснодар,andrey.zaicev@example.com,35,5,Спорт и отдых
+1001,Виктор Фёдоров,44,Уфа,viktor.fedorov@example.com,22,33,Электроника
+1002,Наталья Григорьева,31,Волгоград,natalya.grigoryeva@example.com,11,56,Одежда
+1003,Михаил Васильев,50,Пермь,mikhail.vasiliev@example.com,37,8,Дом и сад
+1004,Светлана Соколова,27,Красноярск,svetlana.sokolova@example.com,7,14,Косметика
+1005,Андрей Павлов,36,Воронеж,andrey.pavlov@example.com,19,92,Книги
+1006,Ольга Новикова,42,Саратов,olga.novikova@example.com,28,18,Спорт и отдых
+1007,Дмитрий Морозов,33,Тюмень,dmitry.morozov@example.com,15,210,Автотовары
+1008,Елена Киселёва,29,Тольятти,elena.kiseleva@example.com,6,4,Электроника
+1009,Сергей Беляев,48,Ижевск,sergey.belyaev@example.com,41,65,Одежда
+1010,Ирина Волкова,35,Барнаул,irina.volkova@example.com,23,12,Дом и сад
+1011,Алексей Романов,40,Ульяновск,alexey.romanov@example.com,30,77,Книги
+1012,Татьяна Орлова,26,Иркутск,tatyana.orlova@example.com,9,300,Косметика
+1013,Павел Смирнов,53,Хабаровск,pavel.smirnov@example.com,38,55,Спорт и отдых
+1014,Мария Козлова,32,Ярославль,maria.kozlova@example.com,17,16,Автотовары
+1015,Дмитрий Новиков,46,Владивосток,dmitry.novikov@example.com,29,88,Электроника
+1016,Анна Иванова,37,Рязань,anna.ivanova@example.com,21,22,Одежда
+1017,Сергей Павлов,49,Липецк,sergey.pavlov@example.com,34,41,Дом и сад
+1018,Ольга Семёнова,28,Пенза,olga.semenova@example.com,13,73,Книги
+1019,Андрей Васильев,39,Набережные Челны,andrey.vasiliev@example.com,24,190,Косметика
+1020,Елена Морозова,43,Астрахань,elena.morozova@example.com,36,11,Спорт и отдых
